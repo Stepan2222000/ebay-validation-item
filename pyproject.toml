@@ -1,0 +1,12 @@
+[project]
+name = "ebay-validation-item"
+version = "0.1.0"
+description = "Rule-based валидация объявлений eBay против каталога smart (см. SPEC.md)"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.30",
+    "PyYAML>=6.0",
+]
+
+[tool.setuptools]
+packages = ["evi"]

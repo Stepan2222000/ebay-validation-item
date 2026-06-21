@@ -1,0 +1,15 @@
+# Деплой валидатора ebay_validation_item — один long-running воркер `listen`.
+# БД — контейнеры в сети db_default, доступны по именам на порту 5432
+# (DSN в .env, прод-вариант). Образ тянется из ghcr (собирается в GitHub Actions).
+services:
+  validator:
+    image: ghcr.io/stepan2222000/ebay-validation-item:${IMAGE_TAG:-latest}
+    container_name: ebay_validation_item_app
+    restart: unless-stopped
+    env_file: .env
+    networks:
+      - db_default
+
+networks:
+  db_default:
+    external: true

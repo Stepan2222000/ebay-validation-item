@@ -1,0 +1,52 @@
+# eBay Item Validation — конфигурация (версионируется в репозитории).
+# DSN подключений живут в .env (см. .env.example), не здесь — секреты не коммитим.
+# Данные, меняющиеся без передеплоя (stop_words, результаты), живут в БД ebay_validation_item.
+
+# Источники бренда объявления (имена item-specifics). Наличие хотя бы одного запрещает fallback в title (§5).
+brand_fields: [Brand, Marca, Hersteller, Marke, Marque]
+
+# Источники артикула (имена item-specifics). Наличие хотя бы одного запрещает fallback в title (§6.1).
+article_fields:
+  - SKU
+  - Manufacturer Part Number
+  - MPN
+  - mpn
+  - Manufacture
+  - Other Part Number
+  - Interchange Part Number
+  - Interchange Part Number 2
+  - Interchange Part Number 3
+  - Superseded Part Number
+  - OE/OEM Part Number
+  - Part Number
+  - OEM Part Number
+  - Reference OE/OEM Number
+  - Herstellernummer
+  - OE/OEM Referenznummer
+  - OE/OEM Referenznummern
+  - Vergleichsnummer
+  - Numéro de pièce OE/OEM
+
+matching:
+  # Заглушки: «поле есть со значением», fallback НЕ разрешают и сами ничего не резолвят (§5, §6.1).
+  brand_stubs:   ["does not apply", "n/a", "na", "none", "unknown", "not applicable", "-", "--", ""]
+  article_stubs: ["does not apply", "n/a", "na", "none", "unknown", "not applicable", "-", "--", ""]
+  country_field: Country of Origin
+  china_needles: ["china"]
+
+# Глобальный упорядоченный список стадий. Семантика — fail-fast (§7).
+pipeline:
+  - country_china
+  - brand_resolved
+  - brand_match
+  - stop_words
+  - article_present
+
+# Override по резолвнутому бренду объявления: {<CANONICAL>: {disable: [...], add: [...]}} (§7.1)
+per_brand: {}
+
+processing:
+  notify_channel: ebay_changes
+  poll_interval_seconds: 60   # страховочный поллинг (Этап 2)
+  batch_size: 1000            # размер батча items при прогоне
+  on_pair_error: record_and_continue  # crash | record_and_continue (§11); в проде — continue
